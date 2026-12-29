@@ -91,6 +91,28 @@ int main(int argc, char** argv) {
   // Over Bluetooth the light press is left to the remote (the app sees it as pointer
   // motion); behind this receiver, which a mouse also uses, it is taken over as before.
   const bool motion = !rx;
+  if (argc > 1 && strcmp(argv[1], "slow") == 0) {
+    // Measured on a real Spotlight 2 behind a Bolt receiver: 550-750 ms per answer.
+    printf("slow answers through a receiver\n");
+    mock::SetReceiverMode(true);
+    mock::SetLatency(700);
+    Presenter s;
+    Presenter::Config sc;
+    s.Configure(sc);
+    s.Start(hwnd);
+    CHECK(WaitFor(PE_CONNECTED, 45000));
+    CHECK(s.DeviceName() == L"Spotlight 2");
+    CHECK(s.Transport() == 1);
+    CHECK(s.HasHaptics());
+    CHECK(s.HasPressure());
+    CHECK(s.ReceiverShared());
+    CHECK(s.Battery() == 83);
+    CHECK(Rep(0x01A8) == 1);
+    CHECK(mock::ForceValue() == 200);
+    s.Stop();
+    printf("\n%s\n", g_failures ? "FAILED" : "PASSED");
+    return g_failures ? 1 : 0;
+  }
   printf("connect\n");
   Presenter p;
   Presenter::Config c;

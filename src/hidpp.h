@@ -25,7 +25,12 @@ namespace hidpp {
 
 constexpr uint8_t kShort = 0x10;
 constexpr uint8_t kLong = 0x11;
-constexpr uint8_t kSwId = 0x0B;
+// Every request carries a software ID that the answer repeats. We go through 8..15, so a
+// late answer to an earlier request is never taken for the answer to the current one.
+inline bool IsOurSwId(uint8_t fnSw) { return (fnSw & 0x08) != 0; }
+// Behind a Logi Bolt receiver an idle Spotlight 2 was measured to take 550-750 ms to
+// answer. (Empty slots and remotes that are not connected are refused at once.)
+constexpr int kReceiverTimeoutMs = 1500;
 
 enum : uint16_t {
   F_ROOT = 0x0000,
