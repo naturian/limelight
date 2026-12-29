@@ -35,6 +35,7 @@ bool droppedHardOnce = false;
 const uint16_t kForceDef = 200, kForceMin = 40, kForceMax = 400, kForceUnset = 0xFFFF;
 const uint16_t kForceSecond = 0x0190;
 uint16_t forceCur = kForceUnset;
+bool forceReporting = false;  // switched on with 0x19C0 function 6 (button, 3)
 uint16_t hardAs = 0x01A8;  // the control the remote reports for a hard press
 bool needsDefaultForce = false;  // hard press only fires once the force is at most default
 int deliberateDrops = 0;
@@ -192,6 +193,10 @@ void Handle(const uint8_t* q) {
         forceCur = v;
         return Reply(q, {});
       }
+      if (fn == 6) {
+        forceReporting = p[1] == 3;
+        return Reply(q, {p[0], p[1]});
+      }
       return Error(q, 7);
     case 0x1B04: {
       if (fn == 0) return Reply(q, {uint8_t(sizeof kCtls / sizeof kCtls[0])});
@@ -254,7 +259,9 @@ void Press(int force) {
     // Like the user's Spotlight 2 over Bluetooth: while the light press is taken over, the
     // remote never reports the hard press.
     const bool lightTakenKillsHard = !receiver && !quirky;
+    // Seen on a real Spotlight 2: only a light press until a host switched reporting on.
     const bool hard = force > 0 && force >= threshold && (reporting[hardAs] & 0x01) &&
+                      (quirky || forceReporting) &&
                       (!needsDefaultForce || forceCur <= kForceDef) &&
                       !(lightTakenKillsHard && (reporting[0x00D8] & 0x01));
     if (hard) cids.push_back(hardAs);  // like the real remote: the hard level alone
@@ -303,6 +310,7 @@ void ForgetSetup() {
   reporting.clear();
   remaps.clear();
   lastFlags.clear();
+  forceReporting = false;
   forceCur = kForceUnset;
 }
 

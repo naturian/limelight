@@ -139,6 +139,9 @@ class Device {
 bool IsSpotlightPid(uint16_t pid);
 bool IsReceiverPid(uint16_t pid);
 
+// What Logi Options+ sends (0x19C0 function 6: button, 3, 0) so that the hard press is reported.
+constexpr uint8_t kForceReportingOn = 3;
+
 // Force sensing value for a hard press "force" level (like "pressure" in Logi Options+),
 // around the remote's own default: 0 Lightest = the lowest value the remote allows,
 // 1 Soft = halfway between that and the default, 2 Medium = the default, 3 Firm = as far

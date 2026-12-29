@@ -649,6 +649,7 @@ void HardPressFinder() {
       if (f.mx > f.mn && f.def >= f.mn && f.def <= f.mx) g_force.push_back(f);
     }
   }
+  for (auto& f : g_force) g_dev->Call(g_fi, 6, {f.i, kForceReportingOn, 0});
   g_hapticOrig = g_hi ? g_dev->Call(g_hi, 1, {}) : Reply{};
   Fingerprint();
 

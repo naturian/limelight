@@ -324,6 +324,13 @@ int main(int argc, char** argv) {
   CHECK(Rep(0x00D8) == (motion ? 0 : 1));
   CHECK(Rep(0x01A8) == 1);
   if (!quirky) CHECK(mock::ForceValue() == 200);  // pressure sent again
+  g_events.clear();
+  mock::Press(300);  // hard press reporting was switched on again too
+  Pump(150);
+  mock::Press(0);
+  Pump(150);
+  b = Buttons();
+  CHECK(b.size() == 2 && b[0] == BTN_HARD && b[1] == 0);
 
   printf("pause / resume (diagnostics)\n");
   p.Pause(true);
